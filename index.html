@@ -330,14 +330,20 @@
   </div>
 
   <div id="drop-zone"
-    onclick="document.getElementById('file-input').click()"
     ondragover="onDragOver(event)"
     ondragleave="onDragLeave(event)"
     ondrop="onDrop(event)">
-    <input type="file" id="file-input" multiple onchange="loadFiles(this.files)">
+    <input type="file" id="file-input" multiple onchange="loadFiles(this.files)" style="display:none">
     <div class="dz-icon"><i class="ti ti-folder-open"></i></div>
-    <div class="dz-label">Toca para agregar archivos WebM</div>
-    <div class="dz-sub">Puedes seleccionar varios a la vez</div>
+    <div class="dz-label">Agregar archivos WebM</div>
+    <div class="dz-sub" style="margin-top:.75rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+      <button onclick="openWithPicker()" style="background:var(--accent);color:#fff;border:none;border-radius:10px;padding:.55rem 1.1rem;font-size:14px;font-weight:500;cursor:pointer;min-height:44px">
+        <i class="ti ti-folder-open" style="margin-right:.35rem"></i>Explorador de archivos
+      </button>
+      <button onclick="document.getElementById('file-input').click()" style="background:var(--surface2);color:var(--text2);border:1px solid var(--border2);border-radius:10px;padding:.55rem 1.1rem;font-size:14px;cursor:pointer;min-height:44px">
+        <i class="ti ti-photo" style="margin-right:.35rem"></i>Selector del sistema
+      </button>
+    </div>
   </div>
 
   <div id="player-card">
@@ -597,6 +603,31 @@
   function onDrop(e) {
     e.preventDefault(); e.currentTarget.classList.remove('over');
     loadFiles(e.dataTransfer.files);
+  }
+
+  /* ── Picker de archivos ── */
+  async function openWithPicker() {
+    if ('showOpenFilePicker' in window) {
+      try {
+        const handles = await window.showOpenFilePicker({
+          multiple: true,
+          types: [{
+            description: 'Archivos WebM',
+            accept: { 'audio/webm': ['.webm'], 'video/webm': ['.webm'] }
+          }]
+        });
+        const files = await Promise.all(handles.map(h => h.getFile()));
+        loadFiles(files);
+      } catch(e) {
+        if (e.name !== 'AbortError') {
+          // Fallback al input si falla
+          document.getElementById('file-input').click();
+        }
+      }
+    } else {
+      // Fallback para navegadores sin showOpenFilePicker
+      document.getElementById('file-input').click();
+    }
   }
 
   /* ── Teclado ── */
